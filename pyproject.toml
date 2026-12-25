@@ -1,0 +1,9 @@
+[project]
+name = "joker"
+version = "0.1.0"
+description = "Ask Claude to tell a joke"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.25.0",
+]
