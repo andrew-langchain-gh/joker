@@ -8,6 +8,10 @@ import anthropic
 MODEL = "claude-opus-5-6"
 
 
+def hello() -> str:
+    return "hello"
+
+
 def tell_joke(client: anthropic.Anthropic, topic: str | None = None) -> str:
     prompt = f"Tell me a joke about {topic}." if topic else "Tell me a joke."
     response = client.beta.messages.create(
