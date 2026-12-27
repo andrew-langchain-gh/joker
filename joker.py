@@ -1,19 +1,41 @@
-"""Ask Claude to tell a joke."""
+"""Ask Claude to tell a joke in a randomly chosen language."""
 
 import argparse
+import random
 import sys
 
 import anthropic
 
 MODEL = "claude-opus-5-6"
 
+# Each joke is told in one of these languages, chosen uniformly at random.
+LANGUAGES = ("Ukrainian", "Russian", "English", "Latin")
 
-def tell_joke(client: anthropic.Anthropic, topic: str | None = None) -> str:
+
+def choose_language(rng: random.Random | None = None) -> str:
+    """Pick a joke language uniformly at random from LANGUAGES."""
+    return (rng or random).choice(LANGUAGES)
+
+
+def tell_joke(
+    client: anthropic.Anthropic,
+    topic: str | None = None,
+    language: str | None = None,
+    rng: random.Random | None = None,
+) -> str:
+    if language is None:
+        language = choose_language(rng)
+    elif language not in LANGUAGES:
+        raise ValueError(f"Unsupported language {language!r}; choose from {', '.join(LANGUAGES)}.")
     prompt = f"Tell me a joke about {topic}." if topic else "Tell me a joke."
+    prompt += f" Tell it in {language}."
     response = client.beta.messages.create(
         model=MODEL,
         max_tokens=16000,
-        system="You are a witty comedian. Reply with one short, original joke and nothing else.",
+        system=(
+            "You are a witty comedian. Reply with one short, original joke and nothing else. "
+            f"Write the joke entirely in {language}."
+        ),
         output_config={"effort": "low"},
         # If the model declines, the API retries on a suitable fallback model.
         betas=["server-side-fallback-2026-07-01"],
